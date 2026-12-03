@@ -1,7 +1,11 @@
 // Reportero de node:test para GitHub Actions: cada prueba que falla sale como un aviso (::error) con su
 // nombre, archivo y mensaje. Los avisos se ven en la página del commit sin tener que abrir el registro.
 // Se usa en .github/workflows/ci.yml además del reportero normal (spec).
-const clean = (s) => String(s || '').replace(/%/g, '%25').replace(/\r/g, '').replace(/\n/g, '%0A');
+const clean = (s) =>
+  String(s || '')
+    .replace(/%/g, '%25')
+    .replace(/\r/g, '')
+    .replace(/\n/g, '%0A');
 
 export default async function* reporter(source) {
   for await (const ev of source) {
