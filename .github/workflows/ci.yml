@@ -44,8 +44,9 @@ jobs:
         run: npm run lint
       - name: Tipos (checkJs)
         run: npm run typecheck
+      # además del reporte normal, cada prueba que falle sale como aviso en la página del commit
       - name: Pruebas del núcleo
-        run: npm test
+        run: node --test --test-reporter=spec --test-reporter-destination=stdout --test-reporter=./test/gh-reporter.mjs --test-reporter-destination=stdout test/*.test.js
 
   # Navegador real: Chromium y WebKit (Safari), incluida una sala en línea contra el servidor local.
   # Corre en la imagen oficial de Playwright, que ya trae los navegadores y sus bibliotecas del
