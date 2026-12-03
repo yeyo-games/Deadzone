@@ -404,6 +404,9 @@ export class DeadZoneRoom extends Room<{ state: LobbyStateT; input: MoveInputT }
       b.sinceRun = p.sinceRun;
       b.legAngle = p.legAngle;
       b.boostT = p.boostT;
+      b.downT = p.downT;
+      b.rollT = p.rollT;
+      b.rollA = p.rollA;
       b.exhausted = !!p.exhausted;
     }
   }

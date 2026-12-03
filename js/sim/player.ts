@@ -119,6 +119,7 @@ const GUN_TIP: Record<string, number> = {
   rshotgun: 36,
   mbazooka: 50,
   mlmg: 48,
+  ak47: 34,
   revolver: 18,
   dualsmg: 24,
   crossbow: 30,
@@ -143,6 +144,8 @@ export class Player {
   declare throwKind?: string;
   /** el último paso que levantó polvo (render/scene.js) */
   declare stepFx?: number;
+  /** los disparos ya dibujados (render/scene.js: destello de cada disparo nuevo) */
+  declare fxShots?: number;
   declare speedNow: number;
   declare stats: Stats;
   declare hp: number;
@@ -193,6 +196,10 @@ export class Player {
   declare cls: string | null;
   declare abCd: number;
   declare boostT: number;
+  /** derribado (cornada del toro): s que le quedan en el suelo · rodando tras ser aventado: s y hacia dónde */
+  declare downT: number;
+  declare rollT: number;
+  declare rollA: number;
   declare rageT: number;
   declare rageAcc: number;
   declare rageGun?: number;
@@ -287,6 +294,9 @@ export class Player {
     this.cls = null;
     this.abCd = 0;
     this.boostT = 0;
+    this.downT = 0;
+    this.rollT = 0;
+    this.rollA = 0;
     this.rageT = 0;
     this.rageAcc = 0;
     // torreta pesada que maneja (estructura de build.js) y sus balas compradas
@@ -487,9 +497,19 @@ export class Player {
       this.kx *= 0.2;
       this.ky *= 0.2;
     }
+    // aventado fuerte: rueda por el suelo (lo empuja el golpe, no camina)
+    const kn = Math.hypot(this.kx, this.ky);
+    if (kn > PLAYER_BASE.rollKnock && !(this.rollT > 0)) {
+      this.rollT = PLAYER_BASE.rollT;
+      this.rollA = Math.atan2(this.ky, this.kx);
+    }
+    if (this.rollT > 0) this.rollT = Math.max(0, this.rollT - dt);
+    // derribado: en el suelo hasta levantarse
+    if (this.downT > 0) this.downT = Math.max(0, this.downT - dt);
+    const down = this.downT > 0 || this.rollT > 0;
     const k = Math.min(mag, 1);
-    const tvx = moving ? (mv.x / mag) * speed * k : 0;
-    const tvy = moving ? (mv.y / mag) * speed * k : 0;
+    const tvx = moving && !down ? (mv.x / mag) * speed * k : 0;
+    const tvy = moving && !down ? (mv.y / mag) * speed * k : 0;
     const a = 1 - Math.exp(-dt * 14);
     this.vx += (tvx - this.vx) * a;
     this.vy += (tvy - this.vy) * a;
@@ -562,7 +582,8 @@ export class Player {
     if (input.consume('swap')) this.select((this.wi + 1) % this.weapons.length);
     const slot = input.consume('slot');
     if (slot) this.select(slot - 1);
-    if (input.firing) this.tryFire(game);
+    // derribado no dispara (se está levantando)
+    if (input.firing && !(this.downT > 0)) this.tryFire(game);
   }
 
   // Montado en la torreta pesada: el cañón gira despacio hacia la mira y dispara sus balas.
@@ -758,8 +779,9 @@ export class Player {
     this.ky -= sa * kick;
     // la cámara sólo se mueve con los disparos propios
     if (this === game.player) {
-      game.camera.shake(d.shake);
-      game.camera.kick(-ca * d.shake * 22, -sa * d.shake * 22);
+      // brutal: más temblor y empujón por disparo (el jugador lo baja en Ajustes)
+      game.camera.shake(d.shake * 1.6);
+      game.camera.kick(-ca * (2 + d.shake * 36), -sa * (2 + d.shake * 36));
     }
     game.muzzle = 1;
     game.muzzleX = sx;

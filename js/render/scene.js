@@ -83,6 +83,11 @@ export function render(game) {
     // dentro de la camioneta (Huida) no se ve
     else if (p.alive && !p.inVan) {
       game.particles.footstep(p);
+      // un disparo nuevo: su destello y sus chispas
+      if (p.shotsFired !== p.fxShots) {
+        if (p.fxShots !== undefined) game.particles.shotFx(p);
+        p.fxShots = p.shotsFired;
+      }
       drawSurvivor(ctx, p, game.time);
     }
     ctx.globalAlpha = 1;

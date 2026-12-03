@@ -21,6 +21,9 @@ export const PLAYER_BASE = {
   staminaRegen: 20,
   regenDelay: 0.7,
   mass: 4,
+  // aventado con más de rollKnock px/s de empuje: rueda por el suelo rollT s
+  rollKnock: 520,
+  rollT: 0.55,
 };
 
 // Temblor de cámara. shake: px máximos con el temblor al tope (la mitad del original, 16).
@@ -152,6 +155,30 @@ export const WEAPONS = {
     price: 800,
     ammoPrice: 12,
     desc: 'Automático, preciso y perforante. El todoterreno.',
+  },
+  // AK-47: más daño por bala que el fusil de asalto, pero patea y se abre más (menos precisa).
+  ak47: {
+    id: 'ak47',
+    name: 'AK-47',
+    damage: 44,
+    rate: 10,
+    mag: 30,
+    reserve: 90,
+    reserveMax: Infinity,
+    pickup: 30,
+    reload: 1.9,
+    spread: 0.075,
+    bloom: 0.022,
+    pellets: 1,
+    speed: 1300,
+    range: 720,
+    knock: 75,
+    shake: 0.09,
+    pierce: 1,
+    len: 22,
+    price: 1600,
+    ammoPrice: 16,
+    desc: 'La clásica: balas pesadas que atraviesan a uno. Patea fuerte y se abre al disparar seguido.',
   },
   autoshotgun: {
     id: 'autoshotgun',
@@ -508,6 +535,7 @@ export const WEAPON_ORDER = [
   'crossbow',
   'glauncher',
   'railgun',
+  'ak47',
 ];
 
 // Mejoras de armas de la Huida (ui/shop.js; en línea, 'buy' con k 'wup'): hasta max niveles por arma.
@@ -833,14 +861,14 @@ export const BOSS = {
   support: 0.5,
   rage: 0.6,
   despair: 0.3,
-  cd: [0.85, 0.68, 0.5],
+  cd: [0.72, 0.56, 0.4],
   loop: 1.5,
   hp: 0.6,
-  dmg: 3,
-  power: 1.6,
-  area: 1.4,
-  push: 1.6,
-  wreck: 2.2,
+  dmg: 4,
+  power: 2,
+  area: 1.6,
+  push: 2,
+  wreck: 3,
   stuck: 2,
   far: 7,
   farD: 420,
@@ -1909,6 +1937,13 @@ export const BOUNTY = {
 // lost: px desde el jugador más cercano a partir de los que un zombi fuera de vista se da por perdido
 // baseGap: ningún zombi aparece dentro de una base cerrada ni a menos de estos px de algo construido
 export const WAVES = {
+  // desde la oleada hardFrom: hardCount veces más zombis; la vida sube hp por oleada y la velocidad
+  // speedUp por oleada (hasta speedMax)
+  hardFrom: 3,
+  hardCount: 1.5,
+  hpStep: 0.1,
+  speedUp: 0.03,
+  speedMax: 0.4,
   count: 0.75,
   hp: 0.9,
   speed: 1.2,
@@ -1970,9 +2005,9 @@ export const ROCK = {
 // px) y le pega punch cada punchCd s.
 export const COLOSO = {
   from: 16,
-  first: 1,
-  per: 0.25,
-  max: 6,
+  first: 3,
+  per: 1,
+  max: 16,
   shield: 300000,
   shieldR: 88,
   ahead: 74,
@@ -2028,6 +2063,8 @@ export const BULL = {
   maxTime: 1.25,
   hit: 40,
   throw: 1500,
+  // la cornada te tira al suelo: down s sin caminar ni disparar
+  down: 1.1,
   long: 250,
   short: 40,
   cooldown: 2.2,
@@ -2641,6 +2678,7 @@ export const SELL_RATE = 0.5;
 
 // Largo de cada arma dibujada desde su culata (para la boca del cañón en el brazo del robot).
 export const GUN_REACH = {
+  ak47: 33,
   revolver: 16,
   dualsmg: 20,
   crossbow: 28,
@@ -2662,6 +2700,11 @@ export const GUN_REACH = {
 
 // Etapas de recarga sincronizadas con el progreso de la animación (0..1).
 export const RELOAD_STEPS = {
+  ak47: [
+    [0.14, 'magOut'],
+    [0.58, 'magIn'],
+    [0.86, 'bolt'],
+  ],
   pistol: [
     [0.12, 'magOut'],
     [0.6, 'magIn'],

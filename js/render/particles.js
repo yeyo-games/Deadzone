@@ -853,8 +853,29 @@ export class Particles {
     }
   }
 
+  // cada disparo (lo llama la escena al ver que subió shotsFired): luz en la boca y, en las armas
+  // pesadas, un anillo de humo
+  shotFx(p) {
+    const d = p.weapon?.def;
+    if (!d || d.flame) return;
+    const a = p.angle;
+    const tip = 30;
+    const x = p.x + Math.cos(a) * tip;
+    const y = p.y + Math.sin(a) * tip;
+    const heft = Math.min(1, (d.shake || 0) * 2.2);
+    this.flash(x, y, 90 + heft * 160, 0.05 + heft * 0.04);
+    if (heft > 0.35) this.ring(x, y, 10 + heft * 14, '235,225,205');
+    for (let i = 0; i < 2 + Math.round(heft * 4); i++) {
+      const s = rand(160, 420);
+      const aa = a + rand(-0.35, 0.35);
+      this.add(SPARK, x, y, Math.cos(aa) * s, Math.sin(aa) * s, rand(0.05, 0.12), 1, '#ffe2a0', 7);
+    }
+  }
+
   // polvo de las pisadas: una nubecita en cada paso (casi siempre al correr, a veces al caminar)
   footstep(p) {
+    // rodando: va levantando tierra
+    if (p.rollT > 0 && Math.random() < 0.6) this.dust(p.x, p.y, 7);
     if (!p.alive || p.inVan || p.inRobot || p.manned || !(p.speedNow > 8)) return;
     const step = Math.floor((p.walkPhase || 0) / Math.PI);
     if (p.stepFx === undefined || Math.abs(step - p.stepFx) > 4) {

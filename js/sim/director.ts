@@ -57,11 +57,13 @@ export function waveCounts(w: number, m: number, ev: EventDef | null): WaveCount
   const few = (n: number) => (n > 0 ? Math.max(1, Math.round(m * n)) : 0);
   // arranque suave: las primeras oleadas traen menos normales y velocistas, y la primera sin SWAT
   const early = START.size[w - 1] ?? 1;
-  const normalTotal = Math.round(m * early * 5 * (32 + w * 18 + Math.floor(Math.pow(w, 1.8))));
+  // desde la oleada WAVES.hardFrom, más zombis
+  const hard = w >= WAVES.hardFrom ? WAVES.hardCount : 1;
+  const normalTotal = Math.round(hard * m * early * 5 * (32 + w * 18 + Math.floor(Math.pow(w, 1.8))));
   // asedio blindado: más policías SWAT entre los normales
   let swat = w < START.swatFrom ? 0 : Math.round(normalTotal * (ev?.swat ?? 0.2));
   let normal = normalTotal - swat;
-  let sprinter = Math.round(m * early * 5 * (3 + Math.floor((w - 1) * 3.5)));
+  let sprinter = Math.round(hard * m * early * 5 * (3 + Math.floor((w - 1) * 3.5)));
   let fat = few(w >= 2 ? Math.floor((w - 1) * 2) : 0);
   // después de la oleada 10 llegan los super blindados: el 7% de toda la horda (en lugar de normales)
   let heavy = w > 10 ? Math.round((normalTotal + sprinter + fat) * 0.07) : 0;
@@ -168,11 +170,11 @@ export class Director {
   }
   /** Vida de los zombis de la oleada w (en grupo: 1,4 veces, pero la mitad de zombis; ver startWave). */
   hpAt(w: number) {
-    return WAVES.hp * (1 + Math.max(0, w - 4) * 0.07) * (this.coop ? 1.4 : 1);
+    return WAVES.hp * (1 + Math.max(0, w - (WAVES.hardFrom - 1)) * WAVES.hpStep) * (this.coop ? 1.4 : 1);
   }
   /** Velocidad de los zombis de la oleada w (sin ronda especial). */
   speedAt(w: number) {
-    return WAVES.speed * (1 + Math.min(0.25, Math.max(0, w - 3) * 0.02));
+    return WAVES.speed * (1 + Math.min(WAVES.speedMax, Math.max(0, w - (WAVES.hardFrom - 1)) * WAVES.speedUp));
   }
 
   /** Cuántos zombis de cada tipo traería la oleada w con la escala de esta partida (sin ronda especial). */

@@ -138,7 +138,7 @@ export function encodePlayers(entries: PeerEntry[]) {
       Math.ceil(p.hp),
       away ? 1 : 0,
       p.inRobot ? 1 : 0,
-      (p.rageT > 0 ? 1 : 0) | (p.boostT > 0 ? 2 : 0),
+      (p.rageT > 0 ? 1 : 0) | (p.boostT > 0 ? 2 : 0) | (p.downT > 0 ? 4 : 0) | (p.rollT > 0 ? 8 : 0),
       p.weapon.mag | 0,
       r100(Math.max(0, p.reloadT)),
       r100(p.reloadProg || 0),

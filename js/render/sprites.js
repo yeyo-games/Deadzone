@@ -1608,6 +1608,7 @@ const GUN_LEN = {
   crossbow: 34,
   glauncher: 38,
   railgun: 48,
+  ak47: 36,
 };
 
 /**
@@ -1629,6 +1630,30 @@ function drawGunLevel(g, id, r, lv) {
 
 /** @type {Record<string, GunDraw>} */
 const GUNS = {
+  // AK-47: culata y guardamanos de madera, cargador curvo y el tubo de gas sobre el cañón
+  ak47: (g, r) => {
+    const x = r * 0.2;
+    g.fillStyle = '#7a4a26';
+    g.fillRect(x, -2.6, 9, 5.2);
+    g.fillStyle = '#2a2b2d';
+    g.fillRect(x + 9, -3, 12, 6);
+    g.fillStyle = '#8a5a2e';
+    g.fillRect(x + 20, -2.6, 8, 5.2);
+    g.fillStyle = '#25272a';
+    g.fillRect(x + 28, -1.5, 9, 3);
+    g.fillRect(x + 21, -4.2, 13, 1.6);
+    // cargador curvo
+    g.fillStyle = '#1e1f21';
+    g.beginPath();
+    g.moveTo(x + 12, 3);
+    g.lineTo(x + 17, 3);
+    g.quadraticCurveTo(x + 19, 7, x + 17, 11);
+    g.lineTo(x + 12.5, 10);
+    g.quadraticCurveTo(x + 14, 6.5, x + 12, 3);
+    g.fill();
+    g.fillStyle = '#b07a42';
+    g.fillRect(x + 1, -2.6, 6, 1.2);
+  },
   // revólver: tambor redondo, cañón largo y cacha de madera
   revolver: (g, r) => {
     const x = r * 0.7;
@@ -2725,7 +2750,14 @@ function drawMuzzle(g, id, tip, y) {
   const rnd = Math.random;
   g.save();
   g.translate(tip, y);
+  // brutal: más grande, con un giro y un halo cada vez
+  g.rotate((rnd() - 0.5) * 0.25);
+  g.scale(1.35, 1.35);
   g.globalCompositeOperation = 'lighter';
+  g.fillStyle = 'rgba(255,190,90,0.28)';
+  g.beginPath();
+  g.arc(4, 0, 16, 0, TAU);
+  g.fill();
   if (id === 'shotgun' || id === 'autoshotgun' || id === 'rshotgun') {
     // abanico: tres lenguas abiertas y chispas
     g.fillStyle = 'rgba(255,190,100,0.85)';
@@ -2852,6 +2884,16 @@ export function drawSurvivor(g, p, time) {
   g.save();
   g.translate(p.x, p.y);
   softShadow(g, r * 1.5, 0.45);
+  // rodando tras ser aventado: da vueltas; derribado: tendido en el suelo
+  const tumble = p.rollT > 0;
+  const lying = !tumble && p.downT > 0;
+  if (tumble) {
+    g.rotate(time * 17);
+    g.scale(0.86, 0.86);
+  } else if (lying) {
+    g.rotate((p.rollA || p.legAngle || 0) + Math.PI / 2);
+    g.scale(1.22, 0.7);
+  }
   if (L.aura && L.aura !== 'none') drawAura(g, L.aura, r, p, time);
   // Booster: estelas azules detrás y halo de inmunidad
   if (p.boostT > 0) {
@@ -2898,8 +2940,9 @@ export function drawSurvivor(g, p, time) {
   // retroceso según el arma: las pesadas empujan más el arma hacia atrás y la levantan
   const W = p.weapon.def;
   const heft = Math.min(1, (W.shake || 0) * 2.2);
-  const kick = -p.recoil * (2.5 + heft * 7);
-  const climb = -p.recoil * heft * 0.22;
+  // retroceso brutal: el arma salta hacia atrás y se levanta (más las pesadas)
+  const kick = -p.recoil * (4.5 + heft * 12);
+  const climb = -p.recoil * (0.06 + heft * 0.34);
   // el lanzamiento (granada, molotov, lapa, misil): 0..1 mientras dura
   const tk = p.throwAt !== undefined ? (time - p.throwAt) / THROW_T : 1;
   const throwing = tk >= 0 && tk < 1 && !p.manned && !p.rageT;
@@ -2917,7 +2960,7 @@ export function drawSurvivor(g, p, time) {
   } else if (L.back !== 'katana') drawBack(g, L.back, r, L.pack, p, time);
   // torso (acompaña un poco el retroceso)
   g.save();
-  g.translate(kick * 0.25, 0);
+  g.translate(kick * 0.4, 0);
   ell(g, -r * 0.05, 0, r * 0.52, r * 0.88, 0, J);
   g.fillStyle = shade(J, 0.84);
   g.fillRect(-r * 0.12, -r * 0.7, r * 0.12, r * 1.4);
@@ -3010,6 +3053,23 @@ export function drawSurvivor(g, p, time) {
     g.globalAlpha = 1;
   }
   g.restore();
+  // derribado: estrellitas dando vueltas sobre la cabeza
+  if (lying) {
+    for (let i = 0; i < 3; i++) {
+      const a = time * 5 + (i * TAU) / 3;
+      const sx = p.x + Math.cos(a) * r * 1.1;
+      const sy = p.y - r * 1.4 + Math.sin(a) * r * 0.4;
+      g.fillStyle = '#ffe070';
+      g.beginPath();
+      for (let k = 0; k < 10; k++) {
+        const rr = k % 2 ? 1.6 : 4;
+        const b = (k * Math.PI) / 5 - Math.PI / 2;
+        g.lineTo(sx + Math.cos(b) * rr, sy + Math.sin(b) * rr);
+      }
+      g.closePath();
+      g.fill();
+    }
+  }
 }
 
 /* ---------- Objetos recogibles ---------- */

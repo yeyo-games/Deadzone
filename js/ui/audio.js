@@ -24,6 +24,7 @@ const SHOTS = {
   crossbow: { crack: 1800, body: 500, thump: 200, tail: 0.08, gain: 0.45, dur: 0.06 },
   glauncher: { crack: 1200, body: 380, thump: 70, tail: 0.5, gain: 0.85, dur: 0.3 },
   railgun: { crack: 7800, body: 2600, thump: 60, tail: 0.9, gain: 0.9, dur: 0.35 },
+  ak47: { crack: 3900, body: 1150, thump: 115, tail: 0.24, gain: 0.78, dur: 0.12 },
 };
 
 export class Sfx {

@@ -425,6 +425,10 @@ export class Remote {
       // habilidad en curso (sólo para dibujarla): 1 megarráfaga, 2 impulso
       q.rageT = pl[i + 15] & 1 ? 1 : 0;
       q.boostT = pl[i + 15] & 2 ? 1 : 0;
+      // derribado y rodando (sólo para dibujarlo)
+      q.downT = pl[i + 15] & 4 ? 0.3 : 0;
+      q.rollT = pl[i + 15] & 8 ? 0.3 : 0;
+      q.rollA = q.legAngle || 0;
     }
     for (const idx of this.peers.keys()) if (!seen.has(idx)) this.peers.delete(idx);
   }

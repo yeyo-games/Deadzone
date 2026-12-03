@@ -33,6 +33,10 @@ export const Body = schema(
     sinceRun: t.float32(),
     legAngle: t.float32(),
     boostT: t.float32(),
+    // derribado y rodando (Player.move los lee: la predicción del cliente debe saberlo)
+    downT: t.float32(),
+    rollT: t.float32(),
+    rollA: t.float32(),
     exhausted: t.boolean(),
   },
   'Body',

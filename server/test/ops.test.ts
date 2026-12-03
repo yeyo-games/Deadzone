@@ -342,7 +342,9 @@ test('cuatro jugadores: el presupuesto se fija al empezar y una baja revive al t
   const sim = cleared(team(4));
   const op = accept(sim, 'convoy');
   const total = op.total;
-  const want = Math.round(sim.director.composition(21).total * OPS.budget.convoy);
+  // (los colosos no salen en las operaciones)
+  const c21 = sim.director.composition(21);
+  const want = Math.round((c21.total - c21.coloso) * OPS.budget.convoy);
   assert.ok(Math.abs(total - want) <= 1, 'parte de la siguiente oleada con el escalado del grupo');
   sim.remove('j3');
   run(sim, 2);

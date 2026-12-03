@@ -10,8 +10,35 @@ export const TICK = 1 / NET.tickHz;
 
 // Estado del jugador que manda el servidor y que la predicción restaura.
 // boostT: impulso del Booster (lo baja Player.move, así que se predice igual que el movimiento)
-type BodyKey = 'x' | 'y' | 'vx' | 'vy' | 'kx' | 'ky' | 'stamina' | 'sinceRun' | 'legAngle' | 'boostT';
-export const BODY: BodyKey[] = ['x', 'y', 'vx', 'vy', 'kx', 'ky', 'stamina', 'sinceRun', 'legAngle', 'boostT'];
+type BodyKey =
+  | 'x'
+  | 'y'
+  | 'vx'
+  | 'vy'
+  | 'kx'
+  | 'ky'
+  | 'stamina'
+  | 'sinceRun'
+  | 'legAngle'
+  | 'boostT'
+  | 'downT'
+  | 'rollT'
+  | 'rollA';
+export const BODY: BodyKey[] = [
+  'x',
+  'y',
+  'vx',
+  'vy',
+  'kx',
+  'ky',
+  'stamina',
+  'sinceRun',
+  'legAngle',
+  'boostT',
+  'downT',
+  'rollT',
+  'rollA',
+];
 
 // Aplica una entrada al cuerpo del jugador (igual en el servidor y en el cliente).
 export function applyMove(p: Player, cmd: Cmd, game: Pick<GameHost, 'world' | 'sfx'>) {

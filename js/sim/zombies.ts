@@ -880,6 +880,8 @@ export class Horde {
         game.onZombieHit(z, p);
         p.kx += z.cdx * BULL.throw;
         p.ky += z.cdy * BULL.throw;
+        // y te tira al suelo
+        if (!p.inRobot) p.downT = BULL.down;
         game.camera.shake(0.75, p.x, p.y);
         game.particles.dust(p.x, p.y, 14);
         game.sfx.bullHit();

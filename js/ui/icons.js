@@ -22,6 +22,7 @@ export const SHORT = {
   crossbow: 'Bal',
   glauncher: 'LGr',
   railgun: 'Riel',
+  ak47: 'AK',
 };
 // Un ícono por pieza de construcción o lanzable del inventario.
 export const ITEM_ICONS = {
